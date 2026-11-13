@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BSR Price Check</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d5dce3;--acc:#1f5fa8;--onacc:#fff;--bad:#b3261e;--badbg:#fde8e6;--ok:#1e7b4f;--okbg:#e3f4ea;--warn:#8a5a00;--warnbg:#fff1d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#18222c;--ink:#e6edf3;--mute:#93a3b3;--line:#2b3946;--acc:#6aa8f0;--onacc:#0f161d;--bad:#ff8a80;--badbg:#3a1d1b;--ok:#6fd1a0;--okbg:#17332a;--warn:#f2c36b;--warnbg:#38301a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--card:#18222c;--ink:#e6edf3;--mute:#93a3b3;--line:#2b3946;--acc:#6aa8f0;--onacc:#0f161d;--bad:#ff8a80;--badbg:#3a1d1b;--ok:#6fd1a0;--okbg:#17332a;--warn:#f2c36b;--warnbg:#38301a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "IBM Plex Sans Thai",system-ui,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:26px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 18px}
+.tools{display:flex;gap:6px;flex-shrink:0}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);cursor:pointer}
+.tools button{display:flex;align-items:center;gap:5px;padding:6px 9px;background:var(--card);color:var(--ink);border-color:var(--line);font-size:13px}
+.tools svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;margin-bottom:18px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.drops{grid-template-columns:1fr}}
+.drop{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:18px;cursor:pointer;display:block}
+.drop:hover,.drop.over{border-color:var(--acc)}
+.drop.ready{border-style:solid;border-color:var(--ok)}
+.drop input{display:none}
+.drop b{display:block;font-weight:600}
+.drop span{color:var(--mute);font-size:13px}
+.drop .fn{color:var(--ink);font-size:14px;word-break:break-all;margin-top:6px;display:block}
+.bar{margin:18px 0}
+.bar label{display:flex;gap:8px;align-items:center}
+.bar input[type=number]{width:80px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.err{background:var(--badbg);color:var(--bad);padding:10px 14px;border-radius:8px;margin-bottom:14px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:8px;padding:10px 16px;border-left:4px solid var(--line);min-width:120px}
+.stat b{font-size:22px;display:block;font-weight:600}
+.stat.bad{border-color:var(--bad)}.stat.ok{border-color:var(--ok)}.stat.warn{border-color:var(--warn)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.wrap{overflow-x:auto;background:var(--card);border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;background:var(--bg);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.m{white-space:normal;min-width:260px}
+tr.bad td{background:var(--badbg)}
+tr.nm td{background:var(--warnbg)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.tag.bad{background:var(--bad);color:var(--card)}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.nm{background:var(--warn);color:var(--card)}
+.empty{padding:24px;color:var(--mute);text-align:center}
+.priv{color:var(--mute);font-size:13px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<div><h1>BSR Price Check</h1><p class="sub" data-i18n="sub"></p></div>
+<div class="tools">
+<button id="lang" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span id="langtxt"></span></button>
+<button id="theme" type="button"></button>
+</div>
+</div>
+<div class="note" data-i18n="note"></div>
+
+<div class="drops">
+<label class="drop" id="d-po"><input type="file" accept=".xlsx,.xlsm,.xls"><b data-i18n="d1b"></b><span data-i18n="d1s"></span><span class="fn"></span></label>
+<label class="drop" id="d-bsr"><input type="file" accept=".xlsx,.xlsm,.xls"><b data-i18n="d2b"></b><span data-i18n="d2s"></span><span class="fn"></span></label>
+</div>
+
+<div class="bar"><label><span data-i18n="tol"></span><input type="number" id="tol" value="5" min="0" step="0.1">%</label></div>
+
+<div id="err"></div>
+<div id="warn"></div>
+<div id="out"></div>
+<p class="priv" data-i18n="priv"></p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const T={
+th:{sub:"เทียบ BSR Price จาก Lenovo กับ Price/Month ใน PO Log ว่าต่างกันไม่เกินเกณฑ์",
+note:"ก่อนอัปโหลด: เปิด PO Log ใน Excel กด Refresh All (Ctrl+Alt+F5) แล้วบันทึกไฟล์ เว็บนี้รีเฟรชข้อมูลให้ไม่ได้",
+d1b:"1. PO Log (ไฟล์ main)",d1s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ PO No, Serial number, Part No. (MTM), Price/Month",
+d2b:"2. BSR จาก Lenovo",d2s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ PO Number, Serial number, Model, BSR Price",
+tol:"เกณฑ์ ±",rows:"แถว",saved:"บันทึกล่าสุด",
+priv:"ไฟล์ถูกประมวลผลในเบราว์เซอร์ของคุณเท่านั้น ไม่ถูกอัปโหลดไปที่ใด จับคู่ด้วย PO No + Serial number ส่วนต่าง = PO Price/Month − BSR Price",
+total:"ทั้งหมด",okc:"อยู่ในเกณฑ์",badc:"เกินเกณฑ์",nmc:"ไม่พบใน PO Log",tbad:"เกินเกณฑ์",tall:"ทั้งหมด",tnm:"ไม่พบ",
+po:"PO Number",sn:"Serial",model:"Model (BSR)",part:"Part No. (MTM)",pm:"PO Price/Month",bsr:"BSR Price",diff:"ส่วนต่าง",pct:"% ต่าง",over:"เกินเกณฑ์",st:"สถานะ",
+s_bad:"เกิน",s_ok:"OK",s_nm:"ไม่พบ",wait:"อัปโหลดไฟล์ทั้งสองเพื่อเริ่มเทียบ",none:"ไม่มีรายการในหมวดนี้",
+miss:(f,c)=>"ไฟล์ "+f+" ไม่มีคอลัมน์: "+c,rd:m=>"อ่านไฟล์ไม่ได้: "+m,
+stale:d=>"PO Log ถูกบันทึกล่าสุดเมื่อ "+d+" ไม่ใช่วันนี้ อาจยังไม่ได้ Refresh All ถ้ายังไม่ได้ทำ ให้ Refresh และบันทึกไฟล์ก่อน แล้วอัปโหลดใหม่",
+lang:"ภาษา: ไทย / English",theme:"สลับโหมดมืด/สว่าง",ltxt:"EN"},
+en:{sub:"Check that Lenovo BSR Price and the PO Log Price/Month differ by no more than the tolerance",
+note:"Before uploading: open the PO Log in Excel, press Refresh All (Ctrl+Alt+F5) and save. This page cannot refresh the data for you.",
+d1b:"1. PO Log (main file)",d1s:"Drop a file or click to choose. Needs columns PO No, Serial number, Part No. (MTM), Price/Month",
+d2b:"2. Lenovo BSR",d2s:"Drop a file or click to choose. Needs columns PO Number, Serial number, Model, BSR Price",
+tol:"Tolerance ±",rows:"rows",saved:"saved",
+priv:"Files are processed in your browser only and are never uploaded. Matched by PO No + Serial number. Difference = PO Price/Month − BSR Price",
+total:"Total",okc:"Within tolerance",badc:"Over tolerance",nmc:"Not in PO Log",tbad:"Over tolerance",tall:"All",tnm:"Not found",
+po:"PO Number",sn:"Serial",model:"Model (BSR)",part:"Part No. (MTM)",pm:"PO Price/Month",bsr:"BSR Price",diff:"Difference",pct:"% diff",over:"Over by",st:"Status",
+s_bad:"Over",s_ok:"OK",s_nm:"Not found",wait:"Upload both files to start comparing",none:"No rows in this tab",
+miss:(f,c)=>"File "+f+" is missing columns: "+c,rd:m=>"Cannot read the file: "+m,
+stale:d=>"The PO Log was last saved on "+d+", not today. Refresh All may not have been run. If not, refresh and save the file, then upload it again.",
+lang:"Language: ไทย / English",theme:"Switch dark / light mode",ltxt:"TH"}};
+let L;try{L=localStorage.getItem("lang")}catch(e){}
+if(!L)L=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en";
+const t=k=>T[L][k];
+const S={po:null,bsr:null,res:[],tab:"bad"};
+const $=s=>document.querySelector(s);
+const norm=h=>String(h).replace(/\s+/g," ").trim().toLowerCase();
+const key=v=>String(v).trim().replace(/\.0+$/,"");
+const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fdate=(ms,st)=>new Date(ms).toLocaleString(L==="th"?"th-TH":"en-GB",{dateStyle:st,timeStyle:"short"});
+const slots={po:"#d-po",bsr:"#d-bsr"};
+const ICON={moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'};
+const isDark=()=>getComputedStyle(document.documentElement).colorScheme==="dark";
+
+function setFn(slot){
+  const el=$(slots[slot]),s=S[slot];
+  el.classList.toggle("ready",!!s);
+  el.querySelector(".fn").textContent=s?s.name+" ("+s.rows.length+" "+t("rows")+") "+t("saved")+" "+fdate(s.mod,"short"):"";
+}
+function applyLang(){
+  document.documentElement.lang=L;
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+  $("#langtxt").textContent=t("ltxt");
+  $("#lang").title=$("#lang").ariaLabel=t("lang");
+  $("#theme").title=$("#theme").ariaLabel=t("theme");
+  setFn("po");setFn("bsr");stale();render();
+}
+function applyIcon(){$("#theme").innerHTML=isDark()?ICON.sun:ICON.moon}
+$("#lang").onclick=()=>{L=L==="th"?"en":"th";try{localStorage.setItem("lang",L)}catch(e){}applyLang()};
+$("#theme").onclick=()=>{document.documentElement.dataset.theme=isDark()?"light":"dark";applyIcon()};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyIcon);
+
+async function load(file){
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+  return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:"",raw:true});
+}
+function cols(rows,names){
+  const m={},hs=rows.length?Object.keys(rows[0]):[],miss=[];
+  names.forEach(n=>{const h=hs.find(x=>norm(x)===norm(n));h?m[n]=h:miss.push(n)});
+  return {m,miss};
+}
+function setupDrop(slot,names){
+  const el=$(slots[slot]),inp=el.querySelector("input");
+  const go=async f=>{
+    if(!f)return;
+    $("#err").innerHTML="";
+    try{
+      const rows=await load(f),c=cols(rows,names);
+      if(c.miss.length){S[slot]=null;setFn(slot);
+        $("#err").innerHTML='<div class="err">'+esc(t("miss")(f.name,c.miss.join(", ")))+"</div>";return compare()}
+      S[slot]={rows,m:c.m,name:f.name,mod:f.lastModified};setFn(slot);
+    }catch(e){S[slot]=null;setFn(slot);$("#err").innerHTML='<div class="err">'+esc(t("rd")(e.message))+"</div>"}
+    compare();
+  };
+  inp.onchange=()=>go(inp.files[0]);
+  el.ondragover=e=>{e.preventDefault();el.classList.add("over")};
+  el.ondragleave=()=>el.classList.remove("over");
+  el.ondrop=e=>{e.preventDefault();el.classList.remove("over");go(e.dataTransfer.files[0])};
+}
+setupDrop("po",["PO No","Serial number","Part No. (MTM)","Price/Month"]);
+setupDrop("bsr",["PO Number","Serial number","Model","BSR Price"]);
+
+function stale(){
+  const w=$("#warn");w.innerHTML="";
+  if(!S.po)return;
+  if(new Date(S.po.mod).toDateString()!==new Date().toDateString())
+    w.innerHTML='<div class="note">'+esc(t("stale")(fdate(S.po.mod,"medium")))+"</div>";
+}
+function compare(){
+  stale();
+  if(!S.po||!S.bsr){S.res=[];return render()}
+  const tol=parseFloat($("#tol").value)||0,p=S.po.m,b=S.bsr.m,idx=new Map();
+  S.po.rows.forEach(r=>{const k=key(r[p["PO No"]])+"|"+key(r[p["Serial number"]]);if(!idx.has(k))idx.set(k,r)});
+  S.res=S.bsr.rows.filter(r=>key(r[b["PO Number"]])!=="").map(r=>{
+    const k=key(r[b["PO Number"]])+"|"+key(r[b["Serial number"]]),po=idx.get(k),bsr=Number(r[b["BSR Price"]]);
+    const o={po:key(r[b["PO Number"]]),sn:key(r[b["Serial number"]]),model:r[b["Model"]],bsr};
+    if(!po||!bsr){o.st="nm";return o}
+    o.part=po[p["Part No. (MTM)"]];o.pm=Number(po[p["Price/Month"]]);
+    o.diff=o.pm-bsr;o.pct=o.diff/bsr*100;
+    o.over=Math.abs(o.pct)-tol;o.st=o.over>1e-9?"bad":"ok";return o});
+  render();
+}
+function render(){
+  const R=S.res,n=s=>R.filter(r=>r.st===s).length;
+  if(!R.length){$("#out").innerHTML='<div class="empty">'+t("wait")+"</div>";return}
+  const rows=S.tab==="all"?R:R.filter(r=>r.st===S.tab);
+  const tr=r=>'<tr class="'+r.st+'"><td>'+esc(r.po)+"</td><td>"+esc(r.sn)+'</td><td class="m">'+esc(r.model)+"</td><td>"+esc(r.part??"-")+
+   '</td><td class="n">'+(r.pm==null?"-":fmt(r.pm))+'</td><td class="n">'+fmt(r.bsr)+'</td><td class="n">'+(r.diff==null?"-":fmt(r.diff))+
+   '</td><td class="n">'+(r.pct==null?"-":r.pct.toFixed(2)+"%")+'</td><td class="n">'+(r.st==="bad"?r.over.toFixed(2)+" pts":"-")+
+   '</td><td><span class="tag '+r.st+'">'+t("s_"+r.st)+"</span></td></tr>";
+  const th=(k,c)=>"<th"+(c?' class="n"':"")+">"+t(k)+"</th>";
+  $("#out").innerHTML=
+   '<div class="stats"><div class="stat">'+t("total")+"<b>"+R.length+'</b></div><div class="stat ok">'+t("okc")+"<b>"+n("ok")+'</b></div><div class="stat bad">'+t("badc")+"<b>"+n("bad")+'</b></div><div class="stat warn">'+t("nmc")+"<b>"+n("nm")+"</b></div></div>"+
+   '<div class="tabs">'+[["bad","tbad"],["all","tall"],["nm","tnm"]].map(x=>'<button type="button" data-t="'+x[0]+'" class="'+(S.tab===x[0]?"on":"")+'">'+t(x[1])+"</button>").join("")+"</div>"+
+   '<div class="wrap">'+(rows.length?"<table><thead><tr>"+th("po")+th("sn")+th("model")+th("part")+th("pm",1)+th("bsr",1)+th("diff",1)+th("pct",1)+th("over",1)+th("st")+"</tr></thead><tbody>"+rows.map(tr).join("")+"</tbody></table>":'<div class="empty">'+t("none")+"</div>")+"</div>";
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+}
+$("#tol").oninput=compare;
+applyIcon();applyLang();
+</script>
+</body>
+</html>
