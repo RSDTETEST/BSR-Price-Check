@@ -75,8 +75,8 @@ tr.dup td{background:var(--dupbg)}
 <div class="note cur" data-i18n-html="cur"></div>
 
 <div class="drops">
-<label class="drop" id="d-po"><input type="file" accept=".xlsx,.xlsm,.xls"><b data-i18n="d1b"></b><span data-i18n="d1s"></span><span class="fn"></span></label>
-<label class="drop" id="d-bsr"><input type="file" accept=".xlsx,.xlsm,.xls"><b data-i18n="d2b"></b><span data-i18n="d2s"></span><span class="fn"></span></label>
+<label class="drop" id="d-po"><input type="file" accept=".csv,.xlsx,.xlsm,.xls"><b data-i18n="d1b"></b><span data-i18n="d1s"></span><span class="fn"></span></label>
+<label class="drop" id="d-bsr"><input type="file" accept=".csv,.xlsx,.xlsm,.xls"><b data-i18n="d2b"></b><span data-i18n="d2s"></span><span class="fn"></span></label>
 </div>
 
 <div class="bar"><label><span data-i18n="tol"></span><input type="number" id="tol" value="5" min="0" step="0.1">%</label></div>
@@ -91,7 +91,7 @@ tr.dup td{background:var(--dupbg)}
 <script>
 const T={
 th:{sub:"นำ Req Item Price ÷ 36 (ราคาต่อเดือน) มาเทียบกับ SPS Amount (ค่าเช่าต่อเดือนที่ Lenovo เรียกเก็บ) แสดงเป็น 'เกิน' เฉพาะรายการที่ SPS สูงกว่าเกินเกณฑ์ที่ตั้งไว้",
-note:"กรุณาเตรียมไฟล์ .xlsx ที่นำเข้าไฟล์ .CSV เเล้วก่อนอัพโหลด จับคู่ด้วยเลข PO ถ้าเลข PO ซ้ำ จะเทียบทีละแถวตามลำดับ และแสดงแถวนั้นเป็นสีม่วง",
+note:"รองรับไฟล์ .csv และ .xlsx จับคู่ด้วยเลข PO ถ้าเลข PO ซ้ำ จะเทียบทีละแถวตามลำดับ และแสดงแถวนั้นเป็นสีม่วง",
 d1b:"1. ไฟล์ Req Item",d1s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ u_sap_po_number, Price, cat_item",
 d2b:"2. ไฟล์ SPS",d2s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ PO number, Amount",
 tol:"เกณฑ์ ±",rows:"แถว",saved:"บันทึกล่าสุด",
@@ -103,7 +103,7 @@ miss:(f,c)=>"ไฟล์ "+f+" ไม่มีคอลัมน์: "+c,rd:m=>
 cur:"สำคัญ: ราคาจาก Lenovo (SPS) และราคาที่ export จาก [[ServiceNow]] (.CSV) ต้องเป็นสกุลเงินเดียวกันเท่านั้น",
 lang:"ภาษา: ไทย / English",theme:"สลับโหมดมืด/สว่าง",ltxt:"EN"},
 en:{sub:"Flags rows where SPS Amount (Lenovo billing) is higher than Req Item Price (base purchase price) by more than the tolerance. Req Item Price is divided by 36 before comparing",
-note:"Please import the .csv into an .xlsx file before uploading. Matched by PO number. If a PO appears more than once, rows are compared one by one in order and shown in purple.",
+note:"Supports .csv and .xlsx files. Matched by PO number. If a PO appears more than once, rows are compared one by one in order and shown in purple.",
 d1b:"1. Req Item file",d1s:"Drop a file or click to choose. Needs columns u_sap_po_number, Price, cat_item",
 d2b:"2. SPS file",d2s:"Drop a file or click to choose. Needs columns PO number, Amount",
 tol:"Tolerance ±",rows:"rows",saved:"saved",
@@ -115,7 +115,7 @@ miss:(f,c)=>"File "+f+" is missing columns: "+c,rd:m=>"Cannot read the file: "+m
 cur:"Important: The price from Lenovo (SPS) and the price exported from [[ServiceNow]] (.CSV) must be in the same currency.",
 lang:"Language: ไทย / English",theme:"Switch dark / light mode",ltxt:"TH"},
 zh:{sub:"将 Req Item Price ÷ 36(每月价格)与 SPS Amount(Lenovo 每月租金账单)比较,仅当 SPS 高出设定阈值时标记为“超出”",
-note:"上传前请将 .csv 导入并保存为 .xlsx 文件。按 PO 编号匹配;若 PO 重复,则按顺序逐行比较,并以紫色显示。",
+note:"支持 .csv 和 .xlsx 文件。按 PO 编号匹配;若 PO 重复,则按顺序逐行比较,并以紫色显示。",
 d1b:"1. Req Item 文件",d1s:"拖放文件或点击选择。需包含列:u_sap_po_number、Price、cat_item",
 d2b:"2. SPS 文件",d2s:"拖放文件或点击选择。需包含列:PO number、Amount",
 tol:"阈值 ±",rows:"行",saved:"保存于",
@@ -127,7 +127,7 @@ miss:(f,c)=>"文件 "+f+" 缺少列:"+c,rd:m=>"无法读取文件:"+m,
 cur:"重要:Lenovo (SPS) 的价格与从 [[ServiceNow]] 导出的价格 (.CSV) 必须使用同一币种。",
 lang:"语言",theme:"切换深色/浅色模式"},
 vi:{sub:"So sánh Req Item Price ÷ 36 (giá theo tháng) với SPS Amount (tiền thuê hàng tháng do Lenovo thu). Chỉ đánh dấu “Vượt” khi SPS cao hơn ngưỡng đã đặt",
-note:"Vui lòng nhập tệp .csv vào tệp .xlsx trước khi tải lên. Ghép theo số PO. Nếu PO trùng, các dòng được so sánh lần lượt theo thứ tự và hiển thị màu tím.",
+note:"Hỗ trợ tệp .csv và .xlsx. Ghép theo số PO. Nếu PO trùng, các dòng được so sánh lần lượt theo thứ tự và hiển thị màu tím.",
 d1b:"1. Tệp Req Item",d1s:"Kéo thả tệp hoặc nhấp để chọn. Cần có các cột u_sap_po_number, Price, cat_item",
 d2b:"2. Tệp SPS",d2s:"Kéo thả tệp hoặc nhấp để chọn. Cần có các cột PO number, Amount",
 tol:"Ngưỡng ±",rows:"dòng",saved:"đã lưu",
@@ -139,7 +139,7 @@ miss:(f,c)=>"Tệp "+f+" thiếu cột: "+c,rd:m=>"Không đọc được tệp:
 cur:"Quan trọng: Giá từ Lenovo (SPS) và giá xuất từ [[ServiceNow]] (.CSV) phải cùng một loại tiền tệ.",
 lang:"Ngôn ngữ",theme:"Chuyển chế độ tối/sáng"},
 id:{sub:"Req Item Price ÷ 36 (harga per bulan) dibandingkan dengan SPS Amount (sewa bulanan yang ditagih Lenovo). Hanya baris dengan SPS lebih tinggi dari batas toleransi yang ditandai “Melebihi”",
-note:"Harap impor file .csv ke file .xlsx sebelum diunggah. Dicocokkan berdasarkan nomor PO. Jika PO muncul lebih dari sekali, baris dibandingkan satu per satu sesuai urutan dan ditampilkan berwarna ungu.",
+note:"Mendukung file .csv dan .xlsx. Dicocokkan berdasarkan nomor PO. Jika PO muncul lebih dari sekali, baris dibandingkan satu per satu secara berurutan dan ditampilkan berwarna ungu.",
 d1b:"1. File Req Item",d1s:"Seret file ke sini atau klik untuk memilih. Wajib ada kolom u_sap_po_number, Price, cat_item",
 d2b:"2. File SPS",d2s:"Seret file ke sini atau klik untuk memilih. Wajib ada kolom PO number, Amount",
 tol:"Toleransi ±",rows:"baris",saved:"disimpan",
@@ -151,7 +151,7 @@ miss:(f,c)=>"File "+f+" tidak memiliki kolom: "+c,rd:m=>"Tidak dapat membaca fil
 cur:"Penting: Harga dari Lenovo (SPS) dan harga yang diekspor dari [[ServiceNow]] (.CSV) harus menggunakan mata uang yang sama.",
 lang:"Bahasa",theme:"Ganti mode gelap / terang"},
 ms:{sub:"Req Item Price ÷ 36 (harga sebulan) dibandingkan dengan SPS Amount (sewa bulanan yang dibilkan oleh Lenovo). Hanya baris yang SPS lebih tinggi daripada had toleransi ditandakan “Melebihi”",
-note:"Sila import fail .csv ke dalam fail .xlsx sebelum memuat naik. Dipadankan mengikut nombor PO. Jika PO muncul lebih daripada sekali, baris dibandingkan satu demi satu mengikut urutan dan dipaparkan dalam warna ungu.",
+note:"Menyokong fail .csv dan .xlsx. Dipadankan mengikut nombor PO. Jika PO berulang, baris dibandingkan satu demi satu mengikut urutan dan dipaparkan dalam warna ungu.",
 d1b:"1. Fail Req Item",d1s:"Seret fail ke sini atau klik untuk memilih. Perlu ada lajur u_sap_po_number, Price, cat_item",
 d2b:"2. Fail SPS",d2s:"Seret fail ke sini atau klik untuk memilih. Perlu ada lajur PO number, Amount",
 tol:"Toleransi ±",rows:"baris",saved:"disimpan",
@@ -163,7 +163,7 @@ miss:(f,c)=>"Fail "+f+" tiada lajur: "+c,rd:m=>"Tidak dapat membaca fail: "+m,
 cur:"Penting: Harga daripada Lenovo (SPS) dan harga yang dieksport daripada [[ServiceNow]] (.CSV) mesti dalam mata wang yang sama.",
 lang:"Bahasa",theme:"Tukar mod gelap / cerah"},
 fil:{sub:"Ikinukumpara ang Req Item Price ÷ 36 (buwanang presyo) sa SPS Amount (buwanang singil sa renta ng Lenovo), at mamamarkahan lamang bilang \"Lampas\" kapag mas mataas ang SPS kaysa sa itinakdang tolerance",
-note:"Pakilagay ang .csv sa isang .xlsx file bago mag-upload. Itinutugma ayon sa PO number. Kung may paulit-ulit na PO, isa-isang ikukumpara ang mga hanay ayon sa pagkakasunod-sunod at ipapakita sa kulay ube.",
+note:"Sinusuportahan ang .csv at .xlsx na file. Itinutugma ayon sa PO number. Kung may paulit-ulit na PO, isa-isang ikukumpara ang mga hanay ayon sa pagkakasunod-sunod at ipapakita sa kulay ube.",
 d1b:"1. Req Item file",d1s:"I-drop ang file o i-click para pumili. Kailangan ng mga column na u_sap_po_number, Price, cat_item",
 d2b:"2. SPS file",d2s:"I-drop ang file o i-click para pumili. Kailangan ng mga column na PO number, Amount",
 tol:"Tolerance ±",rows:"hanay",saved:"na-save noong",
@@ -213,7 +213,12 @@ $("#theme").onclick=()=>{document.documentElement.dataset.theme=isDark()?"light"
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyIcon);
 
 async function load(file){
-  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+  let wb;
+  if(/\.csv$/i.test(file.name)||file.type==="text/csv"){
+    const buf=await file.arrayBuffer();let txt;
+    try{txt=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder("windows-874").decode(buf)}
+    wb=XLSX.read(txt.replace(/^\uFEFF/,""),{type:"string"});
+  }else wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
   return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:"",raw:true});
 }
 function cols(rows,names){
