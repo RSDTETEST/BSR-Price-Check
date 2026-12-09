@@ -6,10 +6,10 @@
 <title>BSR Price Check</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d5dce3;--acc:#1f5fa8;--onacc:#fff;--bad:#b3261e;--badbg:#fde8e6;--ok:#1e7b4f;--okbg:#e3f4ea;--warn:#8a5a00;--warnbg:#fff1d6;
+:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d5dce3;--acc:#1f5fa8;--onacc:#fff;--bad:#b3261e;--badbg:#fde8e6;--ok:#1e7b4f;--okbg:#e3f4ea;--warn:#8a5a00;--warnbg:#fff1d6;--dup:#6b3fa0;--dupbg:#efe5fb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#18222c;--ink:#e6edf3;--mute:#93a3b3;--line:#2b3946;--acc:#6aa8f0;--onacc:#0f161d;--bad:#ff8a80;--badbg:#3a1d1b;--ok:#6fd1a0;--okbg:#17332a;--warn:#f2c36b;--warnbg:#38301a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f161d;--card:#18222c;--ink:#e6edf3;--mute:#93a3b3;--line:#2b3946;--acc:#6aa8f0;--onacc:#0f161d;--bad:#ff8a80;--badbg:#3a1d1b;--ok:#6fd1a0;--okbg:#17332a;--warn:#f2c36b;--warnbg:#38301a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#18222c;--ink:#e6edf3;--mute:#93a3b3;--line:#2b3946;--acc:#6aa8f0;--onacc:#0f161d;--bad:#ff8a80;--badbg:#3a1d1b;--ok:#6fd1a0;--okbg:#17332a;--warn:#f2c36b;--warnbg:#38301a;--dup:#c9a6f5;--dupbg:#2b2038;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--card:#18222c;--ink:#e6edf3;--mute:#93a3b3;--line:#2b3946;--acc:#6aa8f0;--onacc:#0f161d;--bad:#ff8a80;--badbg:#3a1d1b;--ok:#6fd1a0;--okbg:#17332a;--warn:#f2c36b;--warnbg:#38301a;--dup:#c9a6f5;--dupbg:#2b2038;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "IBM Plex Sans Thai",system-ui,"Segoe UI",sans-serif}
@@ -20,8 +20,12 @@ h1{font-size:26px;margin:0 0 4px;font-weight:600}
 .tools{display:flex;gap:6px;flex-shrink:0}
 button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);cursor:pointer}
 .tools button{display:flex;align-items:center;gap:5px;padding:6px 9px;background:var(--card);color:var(--ink);border-color:var(--line);font-size:13px}
+.langbox{display:flex;align-items:center;gap:5px;padding:0 6px 0 9px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.langbox select{font:inherit;font-size:13px;background:transparent;color:inherit;border:0;padding:6px 2px;cursor:pointer}
+.langbox select option{background:var(--card);color:var(--ink)}
 .tools svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;margin-bottom:18px}
+.note.cur{background:var(--badbg);color:var(--bad);font-weight:600;margin-top:-8px}.note.cur a{color:var(--acc);text-decoration:underline;font-weight:700}.note.cur a:hover{opacity:.8}
 .drops{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:700px){.drops{grid-template-columns:1fr}}
 .drop{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:18px;cursor:pointer;display:block}
@@ -39,7 +43,7 @@ button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--ac
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border-radius:8px;padding:10px 16px;border-left:4px solid var(--line);min-width:120px}
 .stat b{font-size:22px;display:block;font-weight:600}
-.stat.bad{border-color:var(--bad)}.stat.ok{border-color:var(--ok)}.stat.warn{border-color:var(--warn)}
+.stat.dup{border-color:var(--dup)}.stat.bad{border-color:var(--bad)}.stat.ok{border-color:var(--ok)}.stat.warn{border-color:var(--warn)}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}
 .tabs button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
@@ -51,8 +55,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td.m{white-space:normal;min-width:260px}
 tr.bad td{background:var(--badbg)}
 tr.nm td{background:var(--warnbg)}
+tr.dup td{background:var(--dupbg)}
 .tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
-.tag.bad{background:var(--bad);color:var(--card)}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.nm{background:var(--warn);color:var(--card)}
+.tag.bad{background:var(--bad);color:var(--card)}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.nm{background:var(--warn);color:var(--card)}.tag.dup{background:var(--dup);color:var(--card);margin-left:6px}
 .empty{padding:24px;color:var(--mute);text-align:center}
 .priv{color:var(--mute);font-size:13px;margin-top:22px}
 </style>
@@ -62,11 +67,12 @@ tr.nm td{background:var(--warnbg)}
 <div class="top">
 <div><h1>BSR Price Check</h1><p class="sub" data-i18n="sub"></p></div>
 <div class="tools">
-<button id="lang" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span id="langtxt"></span></button>
+<label class="langbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><select id="lang"></select></label>
 <button id="theme" type="button"></button>
 </div>
 </div>
 <div class="note" data-i18n="note"></div>
+<div class="note cur" data-i18n-html="cur"></div>
 
 <div class="drops">
 <label class="drop" id="d-po"><input type="file" accept=".xlsx,.xlsm,.xls"><b data-i18n="d1b"></b><span data-i18n="d1s"></span><span class="fn"></span></label>
@@ -84,40 +90,104 @@ tr.nm td{background:var(--warnbg)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const T={
-th:{sub:"เทียบ BSR Price จาก Lenovo กับ Price/Month ใน PO Log ว่าต่างกันไม่เกินเกณฑ์",
-note:"ก่อนอัปโหลด: เปิด PO Log ใน Excel กด Refresh All (Ctrl+Alt+F5) แล้วบันทึกไฟล์ เว็บนี้รีเฟรชข้อมูลให้ไม่ได้",
-d1b:"1. PO Log (ไฟล์ main)",d1s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ PO No, Serial number, Part No. (MTM), Price/Month",
-d2b:"2. BSR จาก Lenovo",d2s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ PO Number, Serial number, Model, BSR Price",
+th:{sub:"นำ Req Item Price ÷ 36 (ราคาต่อเดือน) มาเทียบกับ SPS Amount (ค่าเช่าต่อเดือนที่ Lenovo เรียกเก็บ) แสดงเป็น 'เกิน' เฉพาะรายการที่ SPS สูงกว่าเกินเกณฑ์ที่ตั้งไว้",
+note:"กรุณาเตรียมไฟล์ .xlsx ที่นำเข้าไฟล์ .CSV เเล้วก่อนอัพโหลด จับคู่ด้วยเลข PO ถ้าเลข PO ซ้ำ จะเทียบทีละแถวตามลำดับ และแสดงแถวนั้นเป็นสีม่วง",
+d1b:"1. ไฟล์ Req Item",d1s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ u_sap_po_number, Price, cat_item",
+d2b:"2. ไฟล์ SPS",d2s:"ลากไฟล์มาวาง หรือคลิกเพื่อเลือก ต้องมีคอลัมน์ PO number, Amount",
 tol:"เกณฑ์ ±",rows:"แถว",saved:"บันทึกล่าสุด",
-priv:"ไฟล์ถูกประมวลผลในเบราว์เซอร์ของคุณเท่านั้น ไม่ถูกอัปโหลดไปที่ใด จับคู่ด้วย PO No + Serial number ส่วนต่าง = PO Price/Month − BSR Price",
-total:"ทั้งหมด",okc:"อยู่ในเกณฑ์",badc:"เกินเกณฑ์",nmc:"ไม่พบใน PO Log",tbad:"เกินเกณฑ์",tall:"ทั้งหมด",tnm:"ไม่พบ",
-po:"PO Number",sn:"Serial",model:"Model (BSR)",part:"Part No. (MTM)",pm:"PO Price/Month",bsr:"BSR Price",diff:"ส่วนต่าง",pct:"% ต่าง",over:"เกินเกณฑ์",st:"สถานะ",
-s_bad:"เกิน",s_ok:"OK",s_nm:"ไม่พบ",wait:"อัปโหลดไฟล์ทั้งสองเพื่อเริ่มเทียบ",none:"ไม่มีรายการในหมวดนี้",
+priv:"ไฟล์ถูกประมวลผลในเบราว์เซอร์ของคุณเท่านั้น ไม่ถูกอัปโหลดไปที่ใด จับคู่ด้วย PO ส่วนต่าง = SPS Amount − (Req Item Price ÷ 36) และ % คิดจาก Req Item Price ÷ 36 เฉพาะกรณี SPS สูงกว่าเกณฑ์ที่ตั้งไว้เท่านั้นที่เกินเกณฑ์ (SPS ต่ำกว่าหรือเท่ากับถือว่า OK)",
+total:"ทั้งหมด",okc:"อยู่ในเกณฑ์",badc:"เกินเกณฑ์",nmc:"ไม่พบใน Req Item",dupc:"PO ซ้ำ",tbad:"เกินเกณฑ์",tall:"ทั้งหมด",tnm:"ไม่พบ",tdup:"PO ซ้ำ",
+po:"PO",ci:"cat_item",pc:"Req Item Price",amt:"SPS Amount",diff:"ส่วนต่าง",pct:"% ต่าง",over:"เกินเกณฑ์",st:"สถานะ",
+s_bad:"เกิน",s_ok:"OK",s_nm:"ไม่พบ",s_dup:"ซ้ำ",wait:"อัปโหลดไฟล์ทั้งสองเพื่อเริ่มเทียบ",none:"ไม่มีรายการในหมวดนี้",
 miss:(f,c)=>"ไฟล์ "+f+" ไม่มีคอลัมน์: "+c,rd:m=>"อ่านไฟล์ไม่ได้: "+m,
-stale:d=>"PO Log ถูกบันทึกล่าสุดเมื่อ "+d+" ไม่ใช่วันนี้ อาจยังไม่ได้ Refresh All ถ้ายังไม่ได้ทำ ให้ Refresh และบันทึกไฟล์ก่อน แล้วอัปโหลดใหม่",
+cur:"สำคัญ: ราคาจาก Lenovo (SPS) และราคาที่ export จาก [[ServiceNow]] (.CSV) ต้องเป็นสกุลเงินเดียวกันเท่านั้น",
 lang:"ภาษา: ไทย / English",theme:"สลับโหมดมืด/สว่าง",ltxt:"EN"},
-en:{sub:"Check that Lenovo BSR Price and the PO Log Price/Month differ by no more than the tolerance",
-note:"Before uploading: open the PO Log in Excel, press Refresh All (Ctrl+Alt+F5) and save. This page cannot refresh the data for you.",
-d1b:"1. PO Log (main file)",d1s:"Drop a file or click to choose. Needs columns PO No, Serial number, Part No. (MTM), Price/Month",
-d2b:"2. Lenovo BSR",d2s:"Drop a file or click to choose. Needs columns PO Number, Serial number, Model, BSR Price",
+en:{sub:"Flags rows where SPS Amount (Lenovo billing) is higher than Req Item Price (base purchase price) by more than the tolerance. Req Item Price is divided by 36 before comparing",
+note:"Please import the .csv into an .xlsx file before uploading. Matched by PO number. If a PO appears more than once, rows are compared one by one in order and shown in purple.",
+d1b:"1. Req Item file",d1s:"Drop a file or click to choose. Needs columns u_sap_po_number, Price, cat_item",
+d2b:"2. SPS file",d2s:"Drop a file or click to choose. Needs columns PO number, Amount",
 tol:"Tolerance ±",rows:"rows",saved:"saved",
-priv:"Files are processed in your browser only and are never uploaded. Matched by PO No + Serial number. Difference = PO Price/Month − BSR Price",
-total:"Total",okc:"Within tolerance",badc:"Over tolerance",nmc:"Not in PO Log",tbad:"Over tolerance",tall:"All",tnm:"Not found",
-po:"PO Number",sn:"Serial",model:"Model (BSR)",part:"Part No. (MTM)",pm:"PO Price/Month",bsr:"BSR Price",diff:"Difference",pct:"% diff",over:"Over by",st:"Status",
-s_bad:"Over",s_ok:"OK",s_nm:"Not found",wait:"Upload both files to start comparing",none:"No rows in this tab",
+priv:"Files are processed in your browser only and are never uploaded. Matched by PO. Difference = SPS Amount − (Req Item Price ÷ 36), % is based on Req Item Price ÷ 36. Only SPS higher than the tolerance is flagged (lower is OK)",
+total:"Total",okc:"Within tolerance",badc:"Over tolerance",nmc:"Not in Req Item",dupc:"Duplicate PO",tbad:"Over tolerance",tall:"All",tnm:"Not found",tdup:"Duplicate PO",
+po:"PO",ci:"cat_item",pc:"Req Item Price",amt:"SPS Amount",diff:"Difference",pct:"% diff",over:"Over by",st:"Status",
+s_bad:"Over",s_ok:"OK",s_nm:"Not found",s_dup:"Dup",wait:"Upload both files to start comparing",none:"No rows in this tab",
 miss:(f,c)=>"File "+f+" is missing columns: "+c,rd:m=>"Cannot read the file: "+m,
-stale:d=>"The PO Log was last saved on "+d+", not today. Refresh All may not have been run. If not, refresh and save the file, then upload it again.",
-lang:"Language: ไทย / English",theme:"Switch dark / light mode",ltxt:"TH"}};
-let L;try{L=localStorage.getItem("lang")}catch(e){}
-if(!L)L=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en";
+cur:"Important: The price from Lenovo (SPS) and the price exported from [[ServiceNow]] (.CSV) must be in the same currency.",
+lang:"Language: ไทย / English",theme:"Switch dark / light mode",ltxt:"TH"},
+zh:{sub:"将 Req Item Price ÷ 36(每月价格)与 SPS Amount(Lenovo 每月租金账单)比较,仅当 SPS 高出设定阈值时标记为“超出”",
+note:"上传前请将 .csv 导入并保存为 .xlsx 文件。按 PO 编号匹配;若 PO 重复,则按顺序逐行比较,并以紫色显示。",
+d1b:"1. Req Item 文件",d1s:"拖放文件或点击选择。需包含列:u_sap_po_number、Price、cat_item",
+d2b:"2. SPS 文件",d2s:"拖放文件或点击选择。需包含列:PO number、Amount",
+tol:"阈值 ±",rows:"行",saved:"保存于",
+priv:"文件仅在您的浏览器中处理,不会上传。按 PO 匹配。差额 = SPS Amount − (Req Item Price ÷ 36),百分比以 Req Item Price ÷ 36 为基准。仅当 SPS 高于阈值时才超出(SPS 低于或等于则为 OK)",
+total:"全部",okc:"在阈值内",badc:"超出阈值",nmc:"Req Item 中未找到",dupc:"重复 PO",tbad:"超出阈值",tall:"全部",tnm:"未找到",tdup:"重复 PO",
+po:"PO",ci:"cat_item",pc:"Req Item Price",amt:"SPS Amount",diff:"差额",pct:"差异 %",over:"超出",st:"状态",
+s_bad:"超出",s_ok:"OK",s_nm:"未找到",s_dup:"重复",wait:"请上传两个文件以开始比较",none:"此分类暂无数据",
+miss:(f,c)=>"文件 "+f+" 缺少列:"+c,rd:m=>"无法读取文件:"+m,
+cur:"重要:Lenovo (SPS) 的价格与从 [[ServiceNow]] 导出的价格 (.CSV) 必须使用同一币种。",
+lang:"语言",theme:"切换深色/浅色模式"},
+vi:{sub:"So sánh Req Item Price ÷ 36 (giá theo tháng) với SPS Amount (tiền thuê hàng tháng do Lenovo thu). Chỉ đánh dấu “Vượt” khi SPS cao hơn ngưỡng đã đặt",
+note:"Vui lòng nhập tệp .csv vào tệp .xlsx trước khi tải lên. Ghép theo số PO. Nếu PO trùng, các dòng được so sánh lần lượt theo thứ tự và hiển thị màu tím.",
+d1b:"1. Tệp Req Item",d1s:"Kéo thả tệp hoặc nhấp để chọn. Cần có các cột u_sap_po_number, Price, cat_item",
+d2b:"2. Tệp SPS",d2s:"Kéo thả tệp hoặc nhấp để chọn. Cần có các cột PO number, Amount",
+tol:"Ngưỡng ±",rows:"dòng",saved:"đã lưu",
+priv:"Tệp chỉ được xử lý trong trình duyệt của bạn và không được tải lên. Ghép theo PO. Chênh lệch = SPS Amount − (Req Item Price ÷ 36), % tính trên Req Item Price ÷ 36. Chỉ khi SPS cao hơn ngưỡng mới bị đánh dấu vượt (thấp hơn hoặc bằng là OK)",
+total:"Tổng",okc:"Trong ngưỡng",badc:"Vượt ngưỡng",nmc:"Không có trong Req Item",dupc:"PO trùng",tbad:"Vượt ngưỡng",tall:"Tất cả",tnm:"Không tìm thấy",tdup:"PO trùng",
+po:"PO",ci:"cat_item",pc:"Req Item Price",amt:"SPS Amount",diff:"Chênh lệch",pct:"% chênh",over:"Vượt",st:"Trạng thái",
+s_bad:"Vượt",s_ok:"OK",s_nm:"Không thấy",s_dup:"Trùng",wait:"Tải lên cả hai tệp để bắt đầu so sánh",none:"Không có dòng nào trong tab này",
+miss:(f,c)=>"Tệp "+f+" thiếu cột: "+c,rd:m=>"Không đọc được tệp: "+m,
+cur:"Quan trọng: Giá từ Lenovo (SPS) và giá xuất từ [[ServiceNow]] (.CSV) phải cùng một loại tiền tệ.",
+lang:"Ngôn ngữ",theme:"Chuyển chế độ tối/sáng"},
+id:{sub:"Req Item Price ÷ 36 (harga per bulan) dibandingkan dengan SPS Amount (sewa bulanan yang ditagih Lenovo). Hanya baris dengan SPS lebih tinggi dari batas toleransi yang ditandai “Melebihi”",
+note:"Harap impor file .csv ke file .xlsx sebelum diunggah. Dicocokkan berdasarkan nomor PO. Jika PO muncul lebih dari sekali, baris dibandingkan satu per satu sesuai urutan dan ditampilkan berwarna ungu.",
+d1b:"1. File Req Item",d1s:"Seret file ke sini atau klik untuk memilih. Wajib ada kolom u_sap_po_number, Price, cat_item",
+d2b:"2. File SPS",d2s:"Seret file ke sini atau klik untuk memilih. Wajib ada kolom PO number, Amount",
+tol:"Toleransi ±",rows:"baris",saved:"disimpan",
+priv:"File hanya diproses di browser Anda dan tidak pernah diunggah. Dicocokkan berdasarkan PO. Selisih = SPS Amount − (Req Item Price ÷ 36), % dihitung dari Req Item Price ÷ 36. Hanya SPS yang lebih tinggi dari toleransi yang ditandai melebihi (lebih rendah atau sama dianggap OK)",
+total:"Total",okc:"Dalam toleransi",badc:"Melebihi toleransi",nmc:"Tidak ada di Req Item",dupc:"PO duplikat",tbad:"Melebihi toleransi",tall:"Semua",tnm:"Tidak ditemukan",tdup:"PO duplikat",
+po:"PO",ci:"cat_item",pc:"Req Item Price",amt:"SPS Amount",diff:"Selisih",pct:"% selisih",over:"Kelebihan",st:"Status",
+s_bad:"Lebih",s_ok:"OK",s_nm:"Tidak ada",s_dup:"Duplikat",wait:"Unggah kedua file untuk mulai membandingkan",none:"Tidak ada baris di tab ini",
+miss:(f,c)=>"File "+f+" tidak memiliki kolom: "+c,rd:m=>"Tidak dapat membaca file: "+m,
+cur:"Penting: Harga dari Lenovo (SPS) dan harga yang diekspor dari [[ServiceNow]] (.CSV) harus menggunakan mata uang yang sama.",
+lang:"Bahasa",theme:"Ganti mode gelap / terang"},
+ms:{sub:"Req Item Price ÷ 36 (harga sebulan) dibandingkan dengan SPS Amount (sewa bulanan yang dibilkan oleh Lenovo). Hanya baris yang SPS lebih tinggi daripada had toleransi ditandakan “Melebihi”",
+note:"Sila import fail .csv ke dalam fail .xlsx sebelum memuat naik. Dipadankan mengikut nombor PO. Jika PO muncul lebih daripada sekali, baris dibandingkan satu demi satu mengikut urutan dan dipaparkan dalam warna ungu.",
+d1b:"1. Fail Req Item",d1s:"Seret fail ke sini atau klik untuk memilih. Perlu ada lajur u_sap_po_number, Price, cat_item",
+d2b:"2. Fail SPS",d2s:"Seret fail ke sini atau klik untuk memilih. Perlu ada lajur PO number, Amount",
+tol:"Toleransi ±",rows:"baris",saved:"disimpan",
+priv:"Fail diproses dalam pelayar anda sahaja dan tidak dimuat naik. Dipadankan mengikut PO. Perbezaan = SPS Amount − (Req Item Price ÷ 36), % dikira berdasarkan Req Item Price ÷ 36. Hanya SPS yang lebih tinggi daripada toleransi ditandakan melebihi (lebih rendah atau sama dianggap OK)",
+total:"Jumlah",okc:"Dalam toleransi",badc:"Melebihi toleransi",nmc:"Tiada dalam Req Item",dupc:"PO pendua",tbad:"Melebihi toleransi",tall:"Semua",tnm:"Tidak dijumpai",tdup:"PO pendua",
+po:"PO",ci:"cat_item",pc:"Req Item Price",amt:"SPS Amount",diff:"Perbezaan",pct:"% beza",over:"Lebihan",st:"Status",
+s_bad:"Lebih",s_ok:"OK",s_nm:"Tiada",s_dup:"Pendua",wait:"Muat naik kedua-dua fail untuk mula membandingkan",none:"Tiada baris dalam tab ini",
+miss:(f,c)=>"Fail "+f+" tiada lajur: "+c,rd:m=>"Tidak dapat membaca fail: "+m,
+cur:"Penting: Harga daripada Lenovo (SPS) dan harga yang dieksport daripada [[ServiceNow]] (.CSV) mesti dalam mata wang yang sama.",
+lang:"Bahasa",theme:"Tukar mod gelap / cerah"},
+fil:{sub:"Ikinukumpara ang Req Item Price ÷ 36 (buwanang presyo) sa SPS Amount (buwanang singil sa renta ng Lenovo), at mamamarkahan lamang bilang \"Lampas\" kapag mas mataas ang SPS kaysa sa itinakdang tolerance",
+note:"Pakilagay ang .csv sa isang .xlsx file bago mag-upload. Itinutugma ayon sa PO number. Kung may paulit-ulit na PO, isa-isang ikukumpara ang mga hanay ayon sa pagkakasunod-sunod at ipapakita sa kulay ube.",
+d1b:"1. Req Item file",d1s:"I-drop ang file o i-click para pumili. Kailangan ng mga column na u_sap_po_number, Price, cat_item",
+d2b:"2. SPS file",d2s:"I-drop ang file o i-click para pumili. Kailangan ng mga column na PO number, Amount",
+tol:"Tolerance ±",rows:"hanay",saved:"na-save noong",
+priv:"Sa browser mo lang pinoproseso ang mga file at hindi ina-upload kahit saan. Itinutugma ayon sa PO. Pagkakaiba = SPS Amount − (Req Item Price ÷ 36), at ang % ay batay sa Req Item Price ÷ 36. Mamamarkahan lamang kapag mas mataas ang SPS kaysa sa tolerance (OK kung mas mababa o pareho)",
+total:"Kabuuan",okc:"Sa loob ng tolerance",badc:"Lampas sa tolerance",nmc:"Wala sa Req Item",dupc:"Duplicate na PO",tbad:"Lampas sa tolerance",tall:"Lahat",tnm:"Hindi nahanap",tdup:"Duplicate na PO",
+po:"PO",ci:"cat_item",pc:"Req Item Price",amt:"SPS Amount",diff:"Pagkakaiba",pct:"% pagkakaiba",over:"Lampas ng",st:"Status",
+s_bad:"Lampas",s_ok:"OK",s_nm:"Wala",s_dup:"Dup",wait:"I-upload ang dalawang file para magsimulang magkumpara",none:"Walang hanay sa tab na ito",
+miss:(f,c)=>"Walang column ang file na "+f+": "+c,rd:m=>"Hindi mabasa ang file: "+m,
+cur:"Mahalaga: Ang presyo mula sa Lenovo (SPS) at ang presyong na-export mula sa [[ServiceNow]] (.CSV) ay dapat parehong currency.",
+lang:"Wika",theme:"Lumipat sa dark / light mode"}};
+let L="en";
+const LANGS=[["th","ไทย"],["en","English"],["zh","中文 (普通话)"],["vi","Tiếng Việt"],["id","Bahasa Indonesia"],["ms","Bahasa Melayu"],["fil","Filipino"]];
 const t=k=>T[L][k];
+const SN="https://teconnectivity.service-now.com/now/nav/ui/classic/params/target/sc_req_item_list.do%3Fsysparm_nostack%3Dtrue%26sysparm_query%3Dlocation%253Da94bcae91be7f1d89487db15ec4bcb59%255Erequested_for.country%253DTH%255Eassignment_group%253D24b75c6047f2ea98efd2aa6b416d4332%255Estate%253D3%26sysparm_first_row%3D1%26sysparm_view%3Dservicedesk_ritm_assignment_module";
+const linkify=x=>esc(x).replace(/\[\[(.+?)\]\]/g,(m,a)=>'<a href="'+SN+'" target="_blank" rel="noopener">'+a+"</a>");
 const S={po:null,bsr:null,res:[],tab:"bad"};
 const $=s=>document.querySelector(s);
 const norm=h=>String(h).replace(/\s+/g," ").trim().toLowerCase();
 const key=v=>String(v).trim().replace(/\.0+$/,"");
+const num=v=>typeof v==="number"?v:parseFloat(String(v).replace(/[,\s฿$]/g,""));
 const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const fdate=(ms,st)=>new Date(ms).toLocaleString(L==="th"?"th-TH":"en-GB",{dateStyle:st,timeStyle:"short"});
+const LOC={th:"th-TH",en:"en-GB",zh:"zh-CN",vi:"vi-VN",id:"id-ID",ms:"ms-MY",fil:"fil-PH"};
+const fdate=(ms,st)=>new Date(ms).toLocaleString(LOC[L],{dateStyle:st,timeStyle:"short"});
 const slots={po:"#d-po",bsr:"#d-bsr"};
 const ICON={moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
 sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'};
@@ -129,15 +199,16 @@ function setFn(slot){
   el.querySelector(".fn").textContent=s?s.name+" ("+s.rows.length+" "+t("rows")+") "+t("saved")+" "+fdate(s.mod,"short"):"";
 }
 function applyLang(){
-  document.documentElement.lang=L;
+  document.documentElement.lang=LOC[L];
   document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
-  $("#langtxt").textContent=t("ltxt");
-  $("#lang").title=$("#lang").ariaLabel=t("lang");
+  document.querySelectorAll("[data-i18n-html]").forEach(e=>e.innerHTML=linkify(t(e.dataset.i18nHtml)));
+  $("#lang").value=L;$("#lang").title=$("#lang").ariaLabel=t("lang");
   $("#theme").title=$("#theme").ariaLabel=t("theme");
-  setFn("po");setFn("bsr");stale();render();
+  setFn("po");setFn("bsr");render();
 }
 function applyIcon(){$("#theme").innerHTML=isDark()?ICON.sun:ICON.moon}
-$("#lang").onclick=()=>{L=L==="th"?"en":"th";try{localStorage.setItem("lang",L)}catch(e){}applyLang()};
+$("#lang").innerHTML=LANGS.map(x=>'<option value="'+x[0]+'">'+x[1]+"</option>").join("");
+$("#lang").onchange=e=>{L=e.target.value;applyLang()};
 $("#theme").onclick=()=>{document.documentElement.dataset.theme=isDark()?"light":"dark";applyIcon()};
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyIcon);
 
@@ -168,42 +239,37 @@ function setupDrop(slot,names){
   el.ondragleave=()=>el.classList.remove("over");
   el.ondrop=e=>{e.preventDefault();el.classList.remove("over");go(e.dataTransfer.files[0])};
 }
-setupDrop("po",["PO No","Serial number","Part No. (MTM)","Price/Month"]);
-setupDrop("bsr",["PO Number","Serial number","Model","BSR Price"]);
+setupDrop("po",["u_sap_po_number","Price","cat_item"]);
+setupDrop("bsr",["PO number","Amount"]);
 
-function stale(){
-  const w=$("#warn");w.innerHTML="";
-  if(!S.po)return;
-  if(new Date(S.po.mod).toDateString()!==new Date().toDateString())
-    w.innerHTML='<div class="note">'+esc(t("stale")(fdate(S.po.mod,"medium")))+"</div>";
-}
 function compare(){
-  stale();
   if(!S.po||!S.bsr){S.res=[];return render()}
-  const tol=parseFloat($("#tol").value)||0,p=S.po.m,b=S.bsr.m,idx=new Map();
-  S.po.rows.forEach(r=>{const k=key(r[p["PO No"]])+"|"+key(r[p["Serial number"]]);if(!idx.has(k))idx.set(k,r)});
-  S.res=S.bsr.rows.filter(r=>key(r[b["PO Number"]])!=="").map(r=>{
-    const k=key(r[b["PO Number"]])+"|"+key(r[b["Serial number"]]),po=idx.get(k),bsr=Number(r[b["BSR Price"]]);
-    const o={po:key(r[b["PO Number"]]),sn:key(r[b["Serial number"]]),model:r[b["Model"]],bsr};
-    if(!po||!bsr){o.st="nm";return o}
-    o.part=po[p["Part No. (MTM)"]];o.pm=Number(po[p["Price/Month"]]);
-    o.diff=o.pm-bsr;o.pct=o.diff/bsr*100;
-    o.over=Math.abs(o.pct)-tol;o.st=o.over>1e-9?"bad":"ok";return o});
+  const tol=parseFloat($("#tol").value)||0,p=S.po.m,b=S.bsr.m,idx=new Map(),cnt=new Map(),seen=new Map();
+  S.po.rows.forEach(r=>{const k=key(r[p["u_sap_po_number"]]);if(k==="")return;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(r)});
+  const rows=S.bsr.rows.filter(r=>key(r[b["PO number"]])!=="");
+  rows.forEach(r=>{const k=key(r[b["PO number"]]);cnt.set(k,(cnt.get(k)||0)+1)});
+  S.res=rows.map(r=>{
+    const k=key(r[b["PO number"]]),n=seen.get(k)||0;seen.set(k,n+1);
+    const list=idx.get(k)||[],po=list[n],amt=num(r[b["Amount"]]);
+    const o={po:k,amt,dup:cnt.get(k)>1||list.length>1,item:po?String(po[p["cat_item"]]).trim():""};
+    const pc=po?num(po[p["Price"]])/36:NaN;
+    if(!po||!isFinite(pc)||!isFinite(amt)||!pc){o.st="nm";return o}
+    o.pc=pc;o.diff=amt-pc;o.pct=o.diff/pc*100;
+    o.over=o.pct-tol;o.st=o.over>1e-9?"bad":"ok";return o});
   render();
 }
 function render(){
   const R=S.res,n=s=>R.filter(r=>r.st===s).length;
   if(!R.length){$("#out").innerHTML='<div class="empty">'+t("wait")+"</div>";return}
-  const rows=S.tab==="all"?R:R.filter(r=>r.st===S.tab);
-  const tr=r=>'<tr class="'+r.st+'"><td>'+esc(r.po)+"</td><td>"+esc(r.sn)+'</td><td class="m">'+esc(r.model)+"</td><td>"+esc(r.part??"-")+
-   '</td><td class="n">'+(r.pm==null?"-":fmt(r.pm))+'</td><td class="n">'+fmt(r.bsr)+'</td><td class="n">'+(r.diff==null?"-":fmt(r.diff))+
-   '</td><td class="n">'+(r.pct==null?"-":r.pct.toFixed(2)+"%")+'</td><td class="n">'+(r.st==="bad"?r.over.toFixed(2)+" pts":"-")+
-   '</td><td><span class="tag '+r.st+'">'+t("s_"+r.st)+"</span></td></tr>";
+  const rows=S.tab==="all"?R:S.tab==="dup"?R.filter(r=>r.dup):R.filter(r=>r.st===S.tab);
+  const tr=r=>'<tr class="'+(r.dup?"dup":r.st)+'"><td>'+esc(r.po)+'</td><td class="m">'+esc(r.item||"-")+'</td><td class="n">'+(r.pc==null?"-":fmt(r.pc))+'</td><td class="n">'+(isFinite(r.amt)?fmt(r.amt):"-")+
+   '</td><td class="n">'+(r.diff==null?"-":fmt(r.diff))+'</td><td class="n">'+(r.pct==null?"-":r.pct.toFixed(2)+"%")+'</td><td class="n">'+(r.st==="bad"?r.over.toFixed(2)+" pts":"-")+
+   '</td><td><span class="tag '+r.st+'">'+t("s_"+r.st)+"</span>"+(r.dup?'<span class="tag dup">'+t("s_dup")+"</span>":"")+"</td></tr>";
   const th=(k,c)=>"<th"+(c?' class="n"':"")+">"+t(k)+"</th>";
   $("#out").innerHTML=
-   '<div class="stats"><div class="stat">'+t("total")+"<b>"+R.length+'</b></div><div class="stat ok">'+t("okc")+"<b>"+n("ok")+'</b></div><div class="stat bad">'+t("badc")+"<b>"+n("bad")+'</b></div><div class="stat warn">'+t("nmc")+"<b>"+n("nm")+"</b></div></div>"+
-   '<div class="tabs">'+[["bad","tbad"],["all","tall"],["nm","tnm"]].map(x=>'<button type="button" data-t="'+x[0]+'" class="'+(S.tab===x[0]?"on":"")+'">'+t(x[1])+"</button>").join("")+"</div>"+
-   '<div class="wrap">'+(rows.length?"<table><thead><tr>"+th("po")+th("sn")+th("model")+th("part")+th("pm",1)+th("bsr",1)+th("diff",1)+th("pct",1)+th("over",1)+th("st")+"</tr></thead><tbody>"+rows.map(tr).join("")+"</tbody></table>":'<div class="empty">'+t("none")+"</div>")+"</div>";
+   '<div class="stats"><div class="stat">'+t("total")+"<b>"+R.length+'</b></div><div class="stat ok">'+t("okc")+"<b>"+n("ok")+'</b></div><div class="stat bad">'+t("badc")+"<b>"+n("bad")+'</b></div><div class="stat warn">'+t("nmc")+"<b>"+n("nm")+'</b></div><div class="stat dup">'+t("dupc")+"<b>"+R.filter(r=>r.dup).length+"</b></div></div>"+
+   '<div class="tabs">'+[["bad","tbad"],["all","tall"],["nm","tnm"],["dup","tdup"]].map(x=>'<button type="button" data-t="'+x[0]+'" class="'+(S.tab===x[0]?"on":"")+'">'+t(x[1])+"</button>").join("")+"</div>"+
+   '<div class="wrap">'+(rows.length?"<table><thead><tr>"+th("po")+th("ci")+th("pc",1)+th("amt",1)+th("diff",1)+th("pct",1)+th("over",1)+th("st")+"</tr></thead><tbody>"+rows.map(tr).join("")+"</tbody></table>":'<div class="empty">'+t("none")+"</div>")+"</div>";
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
 }
 $("#tol").oninput=compare;
